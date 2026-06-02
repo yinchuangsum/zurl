@@ -3,22 +3,22 @@ const std = @import("std");
 pub const HttpRequest = struct { url_string: []const u8 };
 
 pub const ZurlClient = struct {
-    client: std.http.Client = undefined,
-    req: std.http.Client.Request = undefined,
+    _client: std.http.Client = undefined,
+    _req: std.http.Client.Request = undefined,
 
     pub fn execute(self: *ZurlClient, io: std.Io, allocator: std.mem.Allocator, request: HttpRequest) !std.http.Client.Response {
-        self.client = std.http.Client{ .io = io, .allocator = allocator };
+        self._client = std.http.Client{ .io = io, .allocator = allocator };
 
         // 3. Parse the hardcoded URL
-        self.req = try self.client.request(.GET, try .parse(request.url_string), .{});
+        self._req = try self._client.request(.GET, try .parse(request.url_string), .{});
 
-        try self.req.sendBodiless();
+        try self._req.sendBodiless();
 
-        return try self.req.receiveHead(&.{});
+        return try self._req.receiveHead(&.{});
     }
 
     pub fn deinit(self: *ZurlClient) void {
-        self.req.deinit();
-        self.client.deinit();
+        self._req.deinit();
+        self._client.deinit();
     }
 };
